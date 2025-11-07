@@ -1,127 +1,78 @@
-`timescale 1ns/1ps
-
 module test();
+    reg [3:0] sw;
+    reg btnC;
+    wire [5:0] led;
 
-reg D, E;
-reg [7:0] data;
-reg [1:0] addr;
-reg [15:0] sw;
-wire [15:0] led;
-wire Q, NotQ;
-wire [7:0] memory;
+    top uut(
+        .sw(sw),
+        .led(led),
+        .btnC(btnC)
+    );
 
-top uut(
-    .sw(sw),
-    .btnC(E),
-    .led(led)
-);
+    task automatic toggle_clock;
+        begin
+            #1 btnC = 1;
+            #1 btnC = 0;
+        end
+    endtask
 
-assign Q = led[0];
-assign NotQ = led[1];
-assign memory = led[15:8];
+    task automatic set_check_dff(input D, input ExpectedQ);
+        begin
+            sw[0] = D;
+            toggle_clock();
+            if (led[0] != ExpectedQ || led[1] == ExpectedQ) begin
+                $display("D FF test failed: expected Q = %b, ~Q = %b got %b | %b", ExpectedQ, ~ExpectedQ, led[0], led[1]);
+                $finish;
+            end
+        end
+    endtask
 
-always @(*) begin
-    sw <= {data, addr, 5'b0, D};
-end
+    task automatic set_check_jkff(input J, input K, input ExpectedQ);
+        begin
+            sw[1] = J;
+            sw[2] = K;
+            toggle_clock();
+            if (led[2] != ExpectedQ || led[3] == ExpectedQ) begin
+                $display("JK FF test failed: expected Q = %b, ~Q = %b got %b | %b", ExpectedQ, ~ExpectedQ, led[2], led[3]);
+                $finish;
+            end
+        end
+    endtask
 
-initial begin
-    $dumpvars(0,test);
-    data = 0;
-    addr = 0;
-    D = 0;
-    E = 0;
-    #1;
-    E = 1;
-    #1;
-    E = 0;
-    #1;
-    if (Q || ~NotQ) begin
-        $display("FAILED test. We should be in the unset state");
+    task automatic set_check_tff(input T, input ExpectedQ);
+        begin
+            sw[3] = T;
+            toggle_clock();
+            if (led[4] != ExpectedQ || led[5] == ExpectedQ) begin
+                $display("T FF test failed: expected Q = %b, ~Q = %b got %b | %b", ExpectedQ, ~ExpectedQ, led[4], led[5]);
+                $finish;
+            end
+        end
+    endtask
+
+    initial begin
+        $dumpvars(0,test);
+        btnC = 0;
+        sw = 4'b0;
+        toggle_clock();
+        
+        set_check_dff(0, 0);
+        set_check_dff(1, 1);
+
+        set_check_jkff(0, 1, 0);
+        set_check_jkff(0, 0, 0);
+        set_check_jkff(1, 0, 1);
+        set_check_jkff(0, 0, 1);
+        set_check_jkff(1, 1, 0);
+        set_check_jkff(1, 1, 1);
+
+        set_check_tff(0, 0);
+        set_check_tff(1, 1);
+        set_check_tff(0, 1);
+        set_check_tff(1, 0);
+    
+        $display("Test passed!!");
         $finish;
     end
-    #1;
-    D = 1;
-    #1;
-    if (Q || ~NotQ) begin
-        $display("FAILED test. We should be in the unset state");
-        $finish;
-    end
-    #1;
-    E = 1;
-    #1;
-    E = 0;
-    #1;
-    if (~Q || NotQ) begin
-        $display("FAILED test. We should be in the set state");
-        $finish;
-    end
-    #1;
-    D = 0;
-    #1;
-    if (~Q || NotQ) begin
-        $display("FAILED test. We should be in the set state");
-        $finish;
-    end
-    #1;
-    data = 'b00000011;
-    addr = 0;
-    #1;
-    E = 1;
-    #1;
-    E = 0;
-    #1;
-    data = 'b00001100;
-    addr = 1;
-    #1;
-    E = 1;
-    #1;
-    E = 0;
-    #1;
-    data = 'b00110000;
-    addr = 2;
-    #1;
-    E = 1;
-    #1;
-    E = 0;
-    #1;
-    data = 'b11000000;
-    addr = 3;
-    #1;
-    E = 1;
-    #1;
-    E = 0;
-    #1;
-    data = 0;
-    addr = 0;
-    #1;
-    if (memory != 'b00000011) begin
-        $display("FAILED test. Should retain previous value");
-        $finish;
-    end
-    #1;
-    addr = 1;
-    #1;
-    if (memory != 'b00001100) begin
-        $display("FAILED test. Should retain previous value");
-        $finish;
-    end
-    #1;
-    addr = 2;
-    #1;
-    if (memory != 'b00110000) begin
-        $display("FAILED test. Should retain previous value");
-        $finish;
-    end
-    #1;
-    addr = 3;
-    #1;
-    if (memory != 'b11000000) begin
-        $display("FAILED test. Should retain previous value");
-        $finish;
-    end
-    #1;
-    $display("PASSED test");
-    $finish;
-end
 
 endmodule

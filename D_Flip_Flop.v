@@ -3,9 +3,9 @@
 // Company: 
 // Engineer: 
 // 
-// Create Date: 10/31/2025 09:33:47 AM
+// Create Date: 11/07/2025 09:06:47 AM
 // Design Name: 
-// Module Name: demux_1
+// Module Name: D_Flip_Flop
 // Project Name: 
 // Target Devices: 
 // Tool Versions: 
@@ -20,18 +20,17 @@
 //////////////////////////////////////////////////////////////////////////////////
 
 
-module demux_1(
-
-    input in,
-    input [1:0] Sel,
-    output Y1, Y2, Y3, Y4
+module D_Flip_Flop(
+    input D,
+    input clk,
+    output reg Q,
+    output notQ
     );
     
-    assign Enable = 1'b1;
+    always @(posedge clk) begin
+        Q <= D;
+    end
     
-    assign Y1 = Enable ? (Sel == 0 ? in : 1'd0) : 1'd0;
-    assign Y2 = Enable ? (Sel == 1 ? in : 1'd0) : 1'd0;
-    assign Y3 = Enable ? (Sel == 2 ? in : 1'd0) : 1'd0;
-    assign Y4 = Enable ? (Sel == 3 ? in : 1'd0) : 1'd0;
+    assign notQ = ~Q;
     
 endmodule

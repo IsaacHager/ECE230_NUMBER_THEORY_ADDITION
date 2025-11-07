@@ -1,6 +1,6 @@
 # Sequential Circuits: Latches
 
-In this lab, you learned about the basic building block of sequential circuits: the latch.
+In this lab, you’ve learned about edge sensitive circuits and explored some of the power therein.
 
 ## Rubric
 
@@ -13,16 +13,16 @@ In this lab, you learned about the basic building block of sequential circuits: 
 
 ## Lab Questions
 
-In this lab we first coded our multiplexor and demultiplexor to use 8-bit data. We then coded a one-bit D-latch before then coding an 8-bit D-latch to use inside our memory block. We then connected together with wires the Demux and the enable button demux into all the D-latches (memory block), which were then output through into the mux. Now the board can store 4 unique 8 bit values at once.
+In this lab, we learned how to make a D Flip Flop that reacts to clock edges rather than high signals. We then used this logic to make a JK Flip Flop, that either toggles, resets, or holds state based on input. We then used this logic to make a t flip flop that toggles on every clock edge.
 
-###  Why can we not just use structural Verilog to implement latches?
+### What is different between edge and level sensitive circuits?
 
-Structural assignments execute instantly and together. This means that assigning Q and notQ happens at the same time. This is not the behavior we want, so behavioral setup allows the second assignment to execute after the first one, which makes the sequential part of the D-latch work.
+Level sensitive circuits react to the actual value of a bit, whereas edge sensitive circuits react to a change in signal, or the rising edge of the signal.
 
-### What is the meaning of always @(*) in a sensitivity block?
+### Why is it important to declare initial state?
 
-The block means its working continuously and behaviorily matches the sequential nature needed for our memory. As a bonus it also means it doesn't use memory itself.
+We need to declare an initial state because the circuit relies on the value in its memory, and before any input it would need an initial state in its memory to begin.
 
-### What importance is memory to digital circuits?
+### What do edge sensitive circuits let us build?
 
-Memory provides context that is vital for making any meaningful program. Without memory, operations could not really be chained or used together easily, values or variables couldn't be stored, and nothing would work properly.
+They let us build pretty much anything in computer science, or really anything sensitive to a clock. This means we can design synchronous circuits that use the clock, and don't create unneccesary delay.

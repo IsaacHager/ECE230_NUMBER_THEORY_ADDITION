@@ -3,9 +3,9 @@
 // Company: 
 // Engineer: 
 // 
-// Create Date: 10/31/2025 09:33:32 AM
+// Create Date: 11/07/2025 09:28:08 AM
 // Design Name: 
-// Module Name: mux_8
+// Module Name: JK_Flip_Flop
 // Project Name: 
 // Target Devices: 
 // Tool Versions: 
@@ -20,12 +20,20 @@
 //////////////////////////////////////////////////////////////////////////////////
 
 
-module mux_8(
-    input [7:0] A, [7:0] B, [7:0] C, [7:0] D,
-    input [1:0] Sel,
-    output [7:0] Y
+module JK_Flip_Flop(
+    input J, K,
+    input clk,
+    output Q,
+    output notQ
     );
     
-    assign Y = (Sel[1] ? (Sel[0] ? D : C) : (Sel[0] ? B : A));
+    assign D = (Q & ~K) | (notQ & J);
+        
+    D_Flip_Flop dff(
+        .D(D),
+        .clk(clk),
+        .Q(Q),
+        .notQ(notQ)
+    );        
     
 endmodule
