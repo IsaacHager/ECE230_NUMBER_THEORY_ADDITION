@@ -1,6 +1,6 @@
-# Sequential Circuits: Latches
+# Number Theory: Addition
 
-In this lab, you’ve learned about edge sensitive circuits and explored some of the power therein.
+In this lab, you’ve learned about One Hot and Binary state machines and how to build them.
 
 ## Rubric
 
@@ -13,16 +13,17 @@ In this lab, you’ve learned about edge sensitive circuits and explored some of
 
 ## Lab Questions
 
-In this lab, we learned how to make a D Flip Flop that reacts to clock edges rather than high signals. We then used this logic to make a JK Flip Flop, that either toggles, resets, or holds state based on input. We then used this logic to make a t flip flop that toggles on every clock edge.
+Summary: In this lab we learned two ways to code in state machines. The first method we did was the one-hot method, it used a D-flip for each state, and used the binary equations straight from the desgin to switch between the states. The second method was the binary state machine, which instead of a D-flip for each state, it has one for each selection bit instead, which reduced the amount of flip flops. However, the second method used more logic based off of the K-maps.
 
-### What is different between edge and level sensitive circuits?
+### Compare and contrast One Hot and Binary encodings
 
-Level sensitive circuits react to the actual value of a bit, whereas edge sensitive circuits react to a change in signal, or the rising edge of the signal.
+The One Hot encodings were very easy to implement because they were based off of the current state, which was very intuitive. The binary encodings, however, required a lot of logic to decide which state to enter based off of binary logic. 
 
-### Why is it important to declare initial state?
+### Which method did your team find easier, and why?
 
-We need to declare an initial state because the circuit relies on the value in its memory, and before any input it would need an initial state in its memory to begin.
+We found the one hot method to be easier, because the logic behind it was easier to visualize as it was more straight forward.
 
-### What do edge sensitive circuits let us build?
+### In what conditions would you have to use one over the other? Think about resource utilization on the FPGA.
 
-They let us build pretty much anything in computer science, or really anything sensitive to a clock. This means we can design synchronous circuits that use the clock, and don't create unneccesary delay.
+If you have a significant amount of states, it would be more optimal for hardware to use the binary method, as it would use less resources for the same function. The one-hot is more useful if there is less states, because its easier.
+

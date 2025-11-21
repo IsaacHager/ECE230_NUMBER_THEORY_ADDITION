@@ -1,52 +1,25 @@
-`timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Company: 
-// Engineer: 
-// 
-// Create Date: 11/07/2025 09:05:29 AM
-// Design Name: 
-// Module Name: top
-// Project Name: 
-// Target Devices: 
-// Tool Versions: 
-// Description: 
-// 
-// Dependencies: 
-// 
-// Revision:
-// Revision 0.01 - File Created
-// Additional Comments:
-// 
-//////////////////////////////////////////////////////////////////////////////////
-
-
 module top(
-    input [3:0] sw,
-    input btnC,
-    output [5:0] led
+    input sw, // w
+    output [9:0] led, // see IO table
+    input btnC, // clk
+    input btnU // reset
+);
+
+    // Hook up binary and one-hot state machines
+    onehot oh(
+       .w(sw),
+       .clk(btnC),
+       .reset(btnU),
+       .z(led[0]),
+       .states(led[6:2])
     );
     
-    D_Flip_Flop dff(
-        .D(sw[0]),
+    binary b(
+        .w(sw),
         .clk(btnC),
-        .Q(led[0]),
-        .notQ(led[1])
+        .reset(btnU),
+        .z(led[1]),
+        .states(led[9:7])
     );
-    
-    JK_Flip_Flop jkff(
-        .J(sw[1]),
-        .K(sw[2]),
-        .clk(btnC),
-        .Q(led[2]),
-        .notQ(led[3])
-    );
-    
-    JK_Flip_Flop tff(
-        .J(sw[3]),
-        .K(sw[3]),
-        .clk(btnC),
-        .Q(led[4]),
-        .notQ(led[5])
-    );
-    
+
 endmodule

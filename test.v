@@ -1,78 +1,116 @@
 module test();
-    reg [3:0] sw;
-    reg btnC;
-    wire [5:0] led;
+
+    reg w;
+    reg clk;
+    reg reset;
+    wire z_onehot;
+    wire z_binary;
+    wire [4:0] onehot_actual;
+    wire [2:0] binary_actual;
 
     top uut(
-        .sw(sw),
-        .led(led),
-        .btnC(btnC)
+        .sw(w),
+        .btnC(clk),
+        .btnU(reset),
+        .led({binary_actual, onehot_actual, z_binary, z_onehot})
     );
 
     task automatic toggle_clock;
         begin
-            #1 btnC = 1;
-            #1 btnC = 0;
+            #1 clk = 1;
+            #1 clk = 0;
         end
     endtask
 
-    task automatic set_check_dff(input D, input ExpectedQ);
+    task automatic check_state_oh(input [2:0] expected_state, input expected_z);
         begin
-            sw[0] = D;
-            toggle_clock();
-            if (led[0] != ExpectedQ || led[1] == ExpectedQ) begin
-                $display("D FF test failed: expected Q = %b, ~Q = %b got %b | %b", ExpectedQ, ~ExpectedQ, led[0], led[1]);
+            if (z_onehot !== expected_z) begin
+                $display("FAILED OneHot Check. Expected output %b, found %b", expected_z, z_onehot);
+                $finish;
+            end
+            if (1 << expected_state !== onehot_actual) begin
+                $display("FAILED OneHot Check. Expected state %b, found %b", 1 << expected_state, onehot_actual);
                 $finish;
             end
         end
     endtask
 
-    task automatic set_check_jkff(input J, input K, input ExpectedQ);
+    task automatic check_state_bn(input [2:0] expected_state, input expected_z);
         begin
-            sw[1] = J;
-            sw[2] = K;
-            toggle_clock();
-            if (led[2] != ExpectedQ || led[3] == ExpectedQ) begin
-                $display("JK FF test failed: expected Q = %b, ~Q = %b got %b | %b", ExpectedQ, ~ExpectedQ, led[2], led[3]);
+            if (z_binary !== expected_z) begin
+                $display("FAILED Binary Check. Expected output %b, found %b", expected_z, z_binary);
+                $finish;
+            end
+            if (expected_state !== binary_actual) begin
+                $display("FAILED Binary Check. Expected state %b, found %b", expected_state, binary_actual);
                 $finish;
             end
         end
     endtask
 
-    task automatic set_check_tff(input T, input ExpectedQ);
+    task automatic check_state(input [2:0] expected_state, input expected_z);
         begin
-            sw[3] = T;
-            toggle_clock();
-            if (led[4] != ExpectedQ || led[5] == ExpectedQ) begin
-                $display("T FF test failed: expected Q = %b, ~Q = %b got %b | %b", ExpectedQ, ~ExpectedQ, led[4], led[5]);
-                $finish;
-            end
+            check_state_oh(expected_state, expected_z);
+            check_state_bn(expected_state, expected_z);
+        end
+    endtask
+
+    task automatic do_reset;
+        begin
+            clk = 0;
+            w = 0;
+            #1 reset = 1;
+            #1 reset = 0;
+        end
+    endtask
+
+    task automatic next_state(input nextw);
+        begin
+            w = nextw;
+            toggle_clock;
         end
     endtask
 
     initial begin
         $dumpvars(0,test);
-        btnC = 0;
-        sw = 4'b0;
-        toggle_clock();
-        
-        set_check_dff(0, 0);
-        set_check_dff(1, 1);
 
-        set_check_jkff(0, 1, 0);
-        set_check_jkff(0, 0, 0);
-        set_check_jkff(1, 0, 1);
-        set_check_jkff(0, 0, 1);
-        set_check_jkff(1, 1, 0);
-        set_check_jkff(1, 1, 1);
+        do_reset;
+        check_state('b000, 'b0);
 
-        set_check_tff(0, 0);
-        set_check_tff(1, 1);
-        set_check_tff(0, 1);
-        set_check_tff(1, 0);
-    
-        $display("Test passed!!");
-        $finish;
+        next_state('b0);
+        check_state('b001, 'b0);
+
+        next_state('b0);
+        check_state('b010, 'b1);
+
+        next_state('b0);
+        check_state('b010, 'b1);
+
+        next_state('b1);
+        check_state('b011, 'b0);
+
+        next_state('b1);
+        check_state('b100, 'b1);
+
+        next_state('b1);
+        check_state('b100, 'b1);
+
+        next_state('b0);
+        check_state('b001, 'b0);
+
+        next_state('b1);
+        check_state('b011, 'b0);
+
+        next_state('b0);
+        check_state('b001, 'b0);
+
+        do_reset;
+
+        next_state('b1);
+        check_state('b011, 'b0);
+
+	$display("Test passed!");
+	$finish;
     end
 
 endmodule
