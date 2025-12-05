@@ -1,116 +1,56 @@
+`timescale 1ns/1ps
+
 module test();
 
-    reg w;
     reg clk;
-    reg reset;
-    wire z_onehot;
-    wire z_binary;
-    wire [4:0] onehot_actual;
-    wire [2:0] binary_actual;
+    reg rst;
+    wire [2:0] mc_state;
+    wire [2:0] rc_state;
+    assign rc_out = rc_state[2];
+    wire mc_out;
+
+    integer i;
 
     top uut(
-        .sw(w),
         .btnC(clk),
-        .btnU(reset),
-        .led({binary_actual, onehot_actual, z_binary, z_onehot})
+        .btnU(rst),
+        .led({mc_out, mc_state, rc_state})
     );
-
-    task automatic toggle_clock;
-        begin
-            #1 clk = 1;
-            #1 clk = 0;
-        end
-    endtask
-
-    task automatic check_state_oh(input [2:0] expected_state, input expected_z);
-        begin
-            if (z_onehot !== expected_z) begin
-                $display("FAILED OneHot Check. Expected output %b, found %b", expected_z, z_onehot);
-                $finish;
-            end
-            if (1 << expected_state !== onehot_actual) begin
-                $display("FAILED OneHot Check. Expected state %b, found %b", 1 << expected_state, onehot_actual);
-                $finish;
-            end
-        end
-    endtask
-
-    task automatic check_state_bn(input [2:0] expected_state, input expected_z);
-        begin
-            if (z_binary !== expected_z) begin
-                $display("FAILED Binary Check. Expected output %b, found %b", expected_z, z_binary);
-                $finish;
-            end
-            if (expected_state !== binary_actual) begin
-                $display("FAILED Binary Check. Expected state %b, found %b", expected_state, binary_actual);
-                $finish;
-            end
-        end
-    endtask
-
-    task automatic check_state(input [2:0] expected_state, input expected_z);
-        begin
-            check_state_oh(expected_state, expected_z);
-            check_state_bn(expected_state, expected_z);
-        end
-    endtask
-
-    task automatic do_reset;
-        begin
-            clk = 0;
-            w = 0;
-            #1 reset = 1;
-            #1 reset = 0;
-        end
-    endtask
-
-    task automatic next_state(input nextw);
-        begin
-            w = nextw;
-            toggle_clock;
-        end
-    endtask
 
     initial begin
         $dumpvars(0,test);
+        clk = 0;
+        rst = 1;
+        #10;
+        rst = 0;
+        #10;
 
-        do_reset;
-        check_state('b000, 'b0);
+        for (i = 0; i < 14; i = i + 1) begin
+            #1 clk = ~clk;
+        end
+        #1;
+        // We should have toggled the /6 modulo counter
+        if (mc_out !== 1'b1) begin
+            $display("Failed to trigger the modulo counter");
+        end
 
-        next_state('b0);
-        check_state('b001, 'b0);
+        for (i = 0; i < 2; i = i + 1) begin
+            #1 clk = ~clk;
+        end
+        #1;
+        // We should have toggled the /8 ring counter
+        if (rc_state[2] !== 1'b0) begin
+            $display("Failed to toggle final bit of the ring counter output off");
+        end
 
-        next_state('b0);
-        check_state('b010, 'b1);
-
-        next_state('b0);
-        check_state('b010, 'b1);
-
-        next_state('b1);
-        check_state('b011, 'b0);
-
-        next_state('b1);
-        check_state('b100, 'b1);
-
-        next_state('b1);
-        check_state('b100, 'b1);
-
-        next_state('b0);
-        check_state('b001, 'b0);
-
-        next_state('b1);
-        check_state('b011, 'b0);
-
-        next_state('b0);
-        check_state('b001, 'b0);
-
-        do_reset;
-
-        next_state('b1);
-        check_state('b011, 'b0);
-
-	$display("Test passed!");
-	$finish;
+        for (i = 0; i < 14; i = i + 1) begin
+            #1 clk = ~clk;
+        end
+        #1;
+        // We should have toggled the /6 modulo counter
+        if (mc_out !== 1'b0) begin
+            $display("Reset logic in modulo counter is wrong");
+        end
     end
 
 endmodule

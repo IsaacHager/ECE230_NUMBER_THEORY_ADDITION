@@ -1,25 +1,30 @@
-module top(
-    input sw, // w
-    output [9:0] led, // see IO table
-    input btnC, // clk
-    input btnU // reset
-);
+`timescale 1ns / 1ps
 
-    // Hook up binary and one-hot state machines
-    onehot oh(
-       .w(sw),
-       .clk(btnC),
-       .reset(btnU),
-       .z(led[0]),
-       .states(led[6:2])
+module top(
+    input btnU, 
+    input btnC, 
+    output [6:0] led
     );
     
-    binary b(
-        .w(sw),
+    Ripple_Counter ripCo(
         .clk(btnC),
         .reset(btnU),
-        .z(led[1]),
-        .states(led[9:7])
+        .Q(led[2:0]),
+        .notQ()
     );
-
+    
+    Modulo_Divider modDi(
+        .clk(btnC),
+        .reset(btnU),
+        .Q(led[5:3]),
+        .out(led[6])
+    );
 endmodule
+
+
+
+
+
+
+
+

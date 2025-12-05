@@ -1,6 +1,6 @@
-# Number Theory: Addition
+# Lab 11 - Counters and Dividers
 
-In this lab, you’ve learned about One Hot and Binary state machines and how to build them.
+In this lab, we learned how to make clock dividers from two types of counters.
 
 ## Rubric
 
@@ -11,19 +11,15 @@ In this lab, you’ve learned about One Hot and Binary state machines and how to
 | Question 2 | Your answers to the question | 25% |
 | Question 3 | Your answers to the question | 25% |
 
+We explored ways to divide a clock signal. The first way was a modulo divider. This used full adders to count in binary on each clock signal and would flop the critical bit only once the running sum was equal to half of the desired clock period. The other divider was a ripple counter. This one uses chained D-flipflops to divide the signal by 2 every time. Each successive flip flop only trigers when the previous one has ticked twice.
+
 ## Lab Questions
 
-Summary: In this lab we learned two ways to code in state machines. The first method we did was the one-hot method, it used a D-flip for each state, and used the binary equations straight from the desgin to switch between the states. The second method was the binary state machine, which instead of a D-flip for each state, it has one for each selection bit instead, which reduced the amount of flip flops. However, the second method used more logic based off of the K-maps.
+### 1 - Why does the Modulo Counter actually divide clocks by 2 * Count?
+  The clock is measured with a full cycle, which is high to low, back to high. The Modulo Counter flips once every count cycle, so it must go through two clock cycles for a full clock cycle.
 
-### Compare and contrast One Hot and Binary encodings
+### 2 - Why does the ring counter's output go to all 1s on the first clock cycle?
+  At the first clock pulse, the first T-flipflop switches to 1, which activates the clock pulse for the second T-flipflop, switching it to 1, and so on. This means that the ripple counter actually counts down from its max value and resets back to max. 
 
-The One Hot encodings were very easy to implement because they were based off of the current state, which was very intuitive. The binary encodings, however, required a lot of logic to decide which state to enter based off of binary logic. 
-
-### Which method did your team find easier, and why?
-
-We found the one hot method to be easier, because the logic behind it was easier to visualize as it was more straight forward.
-
-### In what conditions would you have to use one over the other? Think about resource utilization on the FPGA.
-
-If you have a significant amount of states, it would be more optimal for hardware to use the binary method, as it would use less resources for the same function. The one-hot is more useful if there is less states, because its easier.
-
+### 3 - What width of ring counter would you use to get to an output of ~1KHz?
+  The ring counter dividese the frequency by two at every stage, so it would need log2(value) stages. The Basys3 clock runs at 100 MHz, so it would need to divide by 100,000. log2(100,000) is roughly 27, so ~27 stages would be needed.
